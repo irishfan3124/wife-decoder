@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wife Decoder</title>
+    <meta name="description" content="Rewrites your texts so they sound as kind as you mean them, and helps you work out what hers might mean." />
+    <meta name="theme-color" content="#ffc91f" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg id="ring" viewBox="0 0 400 400" aria-hidden="true">
+          <defs>
+            <path id="arc" d="M200 200m-151 0a151 151 0 1 1 302 0a151 151 0 1 1-302 0" />
+            <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ff5a45" />
+              <stop offset="1" stop-color="#d01f26" />
+            </linearGradient>
+          </defs>
+          <circle cx="208" cy="210" r="186" fill="#d99a00" />
+          <circle cx="200" cy="200" r="186" fill="url(#metal)" />
+          <circle cx="200" cy="200" r="178" fill="none" stroke="#ff9a85" stroke-width="3" />
+          <g class="outer">
+            <text class="ring-text"><textPath href="#arc" textLength="930">FINE • SURE • OKAY • K • NOTHING • WHATEVER • </textPath></text>
+          </g>
+          <circle cx="204" cy="206" r="122" fill="#96121b" />
+          <circle cx="200" cy="200" r="120" fill="#fff6dc" />
+          <path d="M200 66l20 32h-40z" fill="#fff6dc" />
+          <path d="M200 268c-52-34-74-58-74-86 0-24 18-40 39-40 15 0 28 8 35 21 7-13 20-21 35-21 21 0 39 16 39 40 0 28-22 52-74 86z" fill="#1c2f7c" />
+          <path d="M144 180c0-13 9-22 21-22" fill="none" stroke="#8fa4ee" stroke-width="8" stroke-linecap="round" />
+        </svg>
+        <div>
+          <h1>Wife Decoder</h1>
+          <p>Rewrites your texts so they sound as kind as you mean them, and helps you work out what hers might mean.</p>
+        </div>
+      </header>
+
+      <details id="key-panel">
+        <summary id="key-status">Add your API key</summary>
+        <form id="key-form">
+          <label for="key-input">Claude API key</label>
+          <div class="row">
+            <input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" />
+            <button type="submit">Save</button>
+          </div>
+          <label class="check"><input id="key-remember" type="checkbox" /> Remember it on this device</label>
+          <p>
+            Get one from the <a href="https://platform.claude.com/" target="_blank" rel="noreferrer">Claude Console</a>.
+            Usage is billed to your account, usually a few cents or less per message. The key is kept only in this
+            browser and sent only to Claude. Skip “remember” on a shared computer.
+          </p>
+          <button type="button" class="link" id="key-forget" hidden>Remove key</button>
+        </form>
+      </details>
+
+      <div class="tool">
+        <form id="form">
+          <fieldset class="modes">
+            <legend class="sr">What do you need?</legend>
+            <label><input type="radio" name="mode" id="mode-soften" value="soften" checked /><span>Soften my text</span></label>
+            <label><input type="radio" name="mode" id="mode-decode" value="decode" /><span>Decode her text</span></label>
+          </fieldset>
+
+          <div id="soften-fields" class="fields">
+            <label for="draft">What you were going to send</label>
+            <textarea id="draft" name="draft" rows="4" placeholder="I already told you I'd do it. Stop asking."></textarea>
+            <label for="hers">What she said <small>optional</small></label>
+            <textarea id="hers" name="hers" rows="2" placeholder="Did you fix the sink yet?"></textarea>
+            <label for="point">What you're trying to say <small>optional</small></label>
+            <textarea id="point" name="point" rows="2" placeholder="I haven't forgotten"></textarea>
+            <label for="tone">Tone</label>
+            <select id="tone" name="tone">
+              <option value="warm">Warm</option>
+              <option value="playful">Playful</option>
+              <option value="direct">Short and direct</option>
+              <option value="sorry">Apologetic</option>
+            </select>
+          </div>
+
+          <div id="decode-fields" class="fields" hidden>
+            <label for="message">What she sent</label>
+            <textarea id="message" name="message" rows="4" placeholder="Fine. Do whatever you want."></textarea>
+            <label for="context">What was going on <small>optional, but it helps a lot</small></label>
+            <textarea id="context" name="context" rows="4" placeholder="I asked if I could play golf on Saturday"></textarea>
+          </div>
+
+          <p id="error" role="alert" hidden></p>
+          <button type="submit" id="go">Soften it</button>
+          <div class="row">
+            <button type="button" class="link" id="copy-prompt">Copy as a prompt</button>
+            <button type="button" class="link" id="clear">Clear</button>
+          </div>
+          <p class="note">No API key? “Copy as a prompt” gives you text to paste into any AI chat.</p>
+        </form>
+
+        <div id="result" aria-live="polite"></div>
+      </div>
+
+      <footer>
+        <p>
+          It's a guess, not mind reading. When it matters, ask her. Messages you submit go to Claude to be processed;
+          this site has no server and doesn't save them.
+        </p>
+        <a href="https://github.com/irishfan3124/wife-decoder">Source on GitHub</a>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
