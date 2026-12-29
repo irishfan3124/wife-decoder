@@ -2,10 +2,13 @@ import "@fontsource/titan-one/latin-400.css";
 import "@fontsource-variable/figtree/index.css";
 import "./style.css";
 import { chatPrompt } from "./prompts.js";
-import { explain, translate } from "./claude.js";
 
 const $ = (id) => document.getElementById(id);
-const KEY = "wife-decoder-key";
+
+// The app runs in two places. On the user's own computer, a small server signs in
+// to ChatGPT and gets answers. On the public website, it prepares a prompt to paste.
+const LOCAL = location.hostname === "127.0.0.1";
+const USAGE = "https://chatgpt.com/settings/usage";
 
 const modes = {
   soften: { required: "draft", go: "Soften it", busy: "Softening…", missing: "Type or paste your text first." },
@@ -43,59 +46,86 @@ const examples = {
 
 const state = { mode: "soften", results: {}, errors: {}, run: null };
 
-/* ---------- API key ---------- */
+/* ---------- ChatGPT account ---------- */
 
-const store = {
-  get() {
-    try {
-      return sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || "";
-    } catch {
-      return "";
-    }
-  },
-  set(value, remember) {
-    this.clear();
-    (remember ? localStorage : sessionStorage).setItem(KEY, value);
-  },
-  clear() {
-    sessionStorage.removeItem(KEY);
-    localStorage.removeItem(KEY);
-  },
-};
-let apiKey = store.get();
-
-function showKey() {
-  $("key-status").textContent = apiKey ? "API key added" : "Add your API key";
-  $("key-forget").hidden = !apiKey;
+async function api(path, body) {
+  let response;
+  try {
+    response = await fetch(`/api/${path}`, body && { method: "POST", body: JSON.stringify(body.data), signal: body.signal });
+  } catch (error) {
+    if (error.name === "AbortError") throw error;
+    throw new Error("Wife Decoder isn't running. Start it again, then reload this page.");
+  }
+  const value = await response.json().catch(() => ({ message: "Something went wrong. Try again." }));
+  if (!response.ok) throw Object.assign(new Error(value.message), { action: value.action });
+  return value;
 }
 
-$("key-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const value = $("key-input").value.trim();
-  if (!value) return;
-  apiKey = value;
-  try {
-    store.set(value, $("key-remember").checked);
-  } catch {
-    // Storage is blocked; the key still works until the page closes.
-  }
-  $("key-input").value = "";
-  $("key-panel").open = false;
-  state.errors = {};
-  showKey();
-  render();
-  $("go").focus();
-});
+const notices = {
+  denied: "You didn't allow access, so nothing was connected.",
+  noplan: "You're signed in, but didn't allow use of your ChatGPT plan. Continue again and allow it.",
+  failed: "Sign-in didn't finish. Try again.",
+};
 
-$("key-forget").addEventListener("click", () => {
-  apiKey = "";
+function button(text, className, onClick) {
+  const node = el("button", { type: "button", className, textContent: text });
+  node.addEventListener("click", onClick);
+  return node;
+}
+
+function showAccount({ account, saved }, notice = "") {
+  const attempt = async (action) => {
+    try {
+      await action();
+    } catch (error) {
+      showAccount({ account, saved }, error.message);
+    }
+  };
+  const signIn = (id) => () =>
+    attempt(async () => location.assign((await api("login", { data: { account: id } })).url));
+  const signOut = () =>
+    attempt(async () => {
+      const next = await api("logout", { data: {} });
+      showAccount(next, next.revoked ? "" : "Signed out here, but ChatGPT didn't confirm it. You can disconnect the app in ChatGPT settings.");
+    });
+  const chatgpt = (id, label) => {
+    const node = button(label, "chatgpt", signIn(id));
+    node.dataset.oaiSiwcButton = "";
+    return node;
+  };
+
+  const connected = account?.plan;
+  const known = saved.length > 0;
+  $("account").hidden = false;
+  $("account").replaceChildren(
+    ...(connected
+      ? [
+          el("p", {}, el("strong", { textContent: "Using ChatGPT plan" }), ` · ${account.email}`),
+          el("a", { href: USAGE, target: "_blank", rel: "noreferrer", textContent: "Manage usage" }),
+          button("Sign out", "link", signOut),
+        ]
+      : [
+          ...(known
+            ? (account ? [account] : saved).map((s) => chatgpt(s.id, `Continue with ChatGPT as ${s.email}`))
+            : [chatgpt(undefined, "Continue with ChatGPT")]),
+          known && button("Use another account", "link", signIn()),
+          el("p", { textContent: "Uses your own ChatGPT plan. No API key needed." }),
+        ].filter(Boolean)),
+    ...(notice ? [el("p", { className: "notice", role: "status", textContent: notice })] : []),
+  );
+}
+
+async function loadAccount() {
+  const outcome = location.hash.slice(1);
+  if (outcome) history.replaceState(null, "", "/");
   try {
-    store.clear();
-  } catch {
-    // Nothing was stored.
+    showAccount(await api("status"), notices[outcome]);
+    if (outcome === "welcome") $("welcome").showModal();
+  } catch (error) {
+    state.errors[state.mode] = { message: error.message };
+    render();
   }
-  showKey();
-});
+}
 
 /* ---------- Results ---------- */
 
@@ -179,10 +209,13 @@ function render() {
   const error = state.errors[mode];
   const result = state.results[mode] ?? examples[mode];
 
-  $("go").textContent = busy ? modes[mode].busy : modes[mode].go;
+  $("go").textContent = !LOCAL ? "Copy and open ChatGPT" : busy ? modes[mode].busy : modes[mode].go;
   $("go").disabled = busy;
   $("ring").classList.toggle("spin", busy);
-  $("error").textContent = error ?? "";
+  $("error").replaceChildren(
+    error?.message ?? "",
+    ...(error?.action === "usage" ? [" ", el("a", { href: USAGE, target: "_blank", rel: "noreferrer", textContent: "Manage usage" })] : []),
+  );
   $("error").hidden = !error;
 
   const isExample = !state.results[mode];
@@ -216,7 +249,7 @@ function setMode(mode) {
 function ready() {
   const { required, missing } = modes[state.mode];
   if ($(required).value.trim()) return true;
-  state.errors[state.mode] = missing;
+  state.errors[state.mode] = { message: missing };
   render();
   $(required).focus();
   return false;
@@ -233,32 +266,43 @@ $("form").addEventListener("keydown", (e) => {
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (state.run || !ready()) return;
-  const { mode } = state;
-  if (!apiKey) {
-    state.errors[mode] = "Add an API key above, or use “Copy as a prompt” to do this free in any AI chat.";
-    render();
-    $("key-panel").open = true;
-    $("key-input").focus();
-    return;
-  }
+  if (!LOCAL) return openChatGPT();
 
+  const { mode } = state;
   const run = new AbortController();
   const input = fields();
   state.run = run;
   delete state.errors[mode];
   render();
   try {
-    const result = await translate(mode, input, apiKey, run.signal);
+    const result = await api("translate", { data: { mode, fields: input }, signal: run.signal });
     if (state.run !== run) return;
     state.results[mode] = { ...result, source: input.message };
   } catch (error) {
     if (state.run !== run) return; // cancelled by switching modes or clearing
-    state.errors[mode] = explain(error);
+    state.errors[mode] = error;
+    if (error.action === "signin") loadAccount();
   }
   state.run = null;
   render();
   if (!state.errors[mode]) $("result").scrollIntoView({ block: "nearest" });
 });
+
+/* ---------- Paste into a chat instead ---------- */
+
+async function openChatGPT() {
+  const { mode } = state;
+  try {
+    await navigator.clipboard.writeText(chatPrompt(mode, fields()));
+  } catch {
+    state.errors[mode] = { message: "Your browser blocked copying. Allow clipboard access, then try again." };
+    return render();
+  }
+  delete state.errors[mode];
+  render();
+  $("note").textContent = "Copied. Paste it into the ChatGPT message box and send.";
+  window.open("https://chatgpt.com/", "_blank", "noopener");
+}
 
 $("copy-prompt").addEventListener("click", (e) => {
   if (!ready()) return;
@@ -266,6 +310,8 @@ $("copy-prompt").addEventListener("click", (e) => {
   render();
   copy(chatPrompt(state.mode, fields()), e.currentTarget);
 });
+
+$("copy-command").addEventListener("click", (e) => copy($("command").textContent, e.currentTarget));
 
 $("clear").addEventListener("click", () => {
   for (const box of $(`${state.mode}-fields`).querySelectorAll("textarea")) box.value = "";
@@ -275,5 +321,10 @@ $("clear").addEventListener("click", () => {
   $(modes[state.mode].required).focus();
 });
 
-showKey();
+$("note").textContent = LOCAL
+  ? "“Copy as a prompt” gives you text to paste into any AI chat."
+  : "This copies your message with instructions. Paste it into ChatGPT to get your answer.";
+$("install").hidden = LOCAL;
+$("copy-prompt").hidden = !LOCAL;
 setMode("soften");
+if (LOCAL) loadAccount();

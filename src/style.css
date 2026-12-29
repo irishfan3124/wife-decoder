@@ -16,7 +16,7 @@ body {
   overflow-x: clip;
 }
 main { max-width: 1120px; margin: auto; padding: 24px max(5vw, 16px) 40px; }
-h1, h3 { font-family: "Titan One", "Arial Black", sans-serif; font-weight: 400; margin: 0; }
+h1, h2, h3 { font-family: "Titan One", "Arial Black", sans-serif; font-weight: 400; margin: 0; }
 p { margin: 0; }
 a { color: inherit; }
 
@@ -31,10 +31,17 @@ header p { margin-top: 12px; max-width: 34em; font-size: clamp(16px, 2vw, 20px);
 
 details { margin: 24px 0 12px; }
 summary { cursor: pointer; font-weight: 700; padding: 10px 0; width: fit-content; }
-#key-form { background: var(--cream); border-radius: 16px; padding: 20px; max-width: 620px; display: grid; gap: 10px; }
-#key-form p { font-size: 15px; }
-.check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
-.check input { width: 20px; height: 20px; accent-color: var(--blue); }
+.panel { background: var(--cream); border-radius: 16px; padding: 20px; max-width: 760px; }
+ol { margin: 12px 0 0; padding-left: 22px; }
+li + li { margin-top: 10px; }
+code { display: block; margin: 8px 0; padding: 12px 14px; border-radius: 10px; background: #fff; font: 15px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+#account { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin: 24px 0 16px; overflow-wrap: anywhere; }
+#account a { padding: 10px 0; }
+.chatgpt, .chatgpt:hover { background: #000; }
+.notice { flex-basis: 100%; font-weight: 600; }
+dialog { max-width: 440px; border: 0; border-radius: 20px; padding: 28px; background: var(--cream); color: var(--ink); }
+dialog::backdrop { background: rgb(16 29 87 / 0.7); }
+dialog button { margin-top: 20px; }
 
 .tool { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 24px; overflow: hidden; background: var(--cream); }
 #form { background: var(--blue); color: #fff; padding: clamp(18px, 3vw, 32px); }
@@ -51,24 +58,24 @@ summary { cursor: pointer; font-weight: 700; padding: 10px 0; width: fit-content
 .fields label { font-weight: 700; }
 .fields label:not(:first-child) { margin-top: 10px; }
 small { font-size: 14px; font-weight: 400; opacity: 0.85; }
-textarea, select, input[type="password"] {
+textarea, select {
   width: 100%; min-height: 46px; padding: 11px 13px; border: 2px solid transparent; border-radius: 12px;
   background: #fff; color: var(--ink); font: inherit; resize: vertical;
 }
-input[type="password"] { border-color: var(--blue); }
 ::placeholder { color: #666d8c; opacity: 1; }
 
 button { min-height: 46px; padding: 10px 20px; border: 0; border-radius: 12px; background: var(--red); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 button:hover { background: #a9141b; }
 button:disabled { cursor: progress; opacity: 0.8; }
 :is(button, a, summary, textarea, select, input):focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
-:is(details, header, footer, #result) :focus-visible { outline-color: var(--blue); }
+:is(details, #account, dialog, footer, #result) :focus-visible { outline-color: var(--blue); }
 #go { width: 100%; margin-top: 20px; min-height: 56px; font-size: 20px; }
 .row { display: flex; gap: 10px; justify-content: space-between; }
 .link, .link:hover { background: none; color: inherit; padding: 10px 0; text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
 .note { font-size: 15px; }
 #error { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #fff; color: #9d1119; font-weight: 600; }
 
+h2 { font-size: 26px; line-height: 1.15; color: var(--blue); margin-bottom: 12px; }
 h3 { font-size: 20px; color: var(--red); margin-bottom: 8px; }
 .example { font-size: 15px; }
 .bubble { display: flex; gap: 12px; align-items: end; justify-content: space-between; background: var(--blue); color: #fff; border-radius: 20px 20px 4px 20px; padding: 14px 14px 14px 18px; }

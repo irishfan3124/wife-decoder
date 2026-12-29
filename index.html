@@ -37,22 +37,25 @@
         </div>
       </header>
 
-      <details id="key-panel">
-        <summary id="key-status">Add your API key</summary>
-        <form id="key-form">
-          <label for="key-input">Claude API key</label>
-          <div class="row">
-            <input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" />
-            <button type="submit">Save</button>
-          </div>
-          <label class="check"><input id="key-remember" type="checkbox" /> Remember it on this device</label>
+      <section id="account" aria-label="ChatGPT account" hidden></section>
+
+      <details id="install" hidden>
+        <summary>Get answers right in the app with your ChatGPT plan</summary>
+        <div class="panel">
           <p>
-            Get one from the <a href="https://platform.claude.com/" target="_blank" rel="noreferrer">Claude Console</a>.
-            Usage is billed to your account, usually a few cents or less per message. The key is kept only in this
-            browser and sent only to Claude. Skip “remember” on a shared computer.
+            ChatGPT only allows plan sign-in for apps like this one when they run on your own computer. It takes a few
+            minutes to set up:
           </p>
-          <button type="button" class="link" id="key-forget" hidden>Remove key</button>
-        </form>
+          <ol>
+            <li>Install <a href="https://nodejs.org/" target="_blank" rel="noreferrer">Node.js</a>.</li>
+            <li>
+              Open Terminal (Mac) or Command Prompt (Windows), paste this and press Enter:
+              <code id="command">npx https://irishfan3124.github.io/wife-decoder/app.tgz</code>
+              <button type="button" class="small" id="copy-command">Copy</button>
+            </li>
+            <li>Press “Continue with ChatGPT” in the page that opens.</li>
+          </ol>
+        </div>
       </details>
 
       <div class="tool">
@@ -92,7 +95,7 @@
             <button type="button" class="link" id="copy-prompt">Copy as a prompt</button>
             <button type="button" class="link" id="clear">Clear</button>
           </div>
-          <p class="note">No API key? “Copy as a prompt” gives you text to paste into any AI chat.</p>
+          <p class="note" id="note"></p>
         </form>
 
         <div id="result" aria-live="polite"></div>
@@ -100,12 +103,20 @@
 
       <footer>
         <p>
-          It's a guess, not mind reading. When it matters, ask her. Messages you submit go to Claude to be processed;
-          this site has no server and doesn't save them.
+          It's a guess, not mind reading. When it matters, ask her. Messages you submit go to ChatGPT; Wife Decoder doesn't
+          save them.
         </p>
         <a href="https://github.com/irishfan3124/wife-decoder">Source on GitHub</a>
       </footer>
     </main>
+    <dialog id="welcome" aria-labelledby="welcome-title">
+      <h2 id="welcome-title">You're using your ChatGPT plan</h2>
+      <p>
+        Translations in Wife Decoder count toward your ChatGPT plan. You can check usage and set a limit for this app in
+        <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">ChatGPT settings</a>.
+      </p>
+      <form method="dialog"><button autofocus>Got it</button></form>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

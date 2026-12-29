@@ -1,14 +1,13 @@
 import { defineConfig } from "vite";
 
-// The page holds an API key, so the built site may only load its own files and
-// may only talk to the Claude API.
+// The page may only load its own files and talk to its own server.
 const csp = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "img-src 'self' data:",
-  "connect-src https://api.anthropic.com",
+  "connect-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
 ].join("; ");

@@ -11,30 +11,45 @@ It makes a guess from a few words of text. It can't read minds, and sometimes "f
 
 ## Using it
 
-**With a Claude API key:** create one in the [Claude Console](https://platform.claude.com/), then add it under "Add your API key". Usage is billed to your own account, usually a few cents or less per message.
+Both ways use your own ChatGPT account. No API key needed.
 
-**Without a key:** fill in the form and press "Copy as a prompt", then paste it into any AI chat.
+**On the website:** open [the app](https://irishfan3124.github.io/wife-decoder/), fill in the form and press "Copy and open ChatGPT". Paste into the message box and send. Nothing to install, and it works on a phone.
+
+**On your computer, with answers right in the app:**
+
+1. Install [Node.js](https://nodejs.org/) 22.12 or newer.
+2. Open Terminal (Mac) or Command Prompt (Windows) and run:
+
+   ```
+   npx https://irishfan3124.github.io/wife-decoder/app.tgz
+   ```
+
+3. Press "Continue with ChatGPT" in the page that opens.
+
+Translations count toward your ChatGPT plan's limits. You can see usage, set a limit for this app or disconnect it in [ChatGPT settings](https://chatgpt.com/settings/usage). Which plans are eligible is up to OpenAI.
+
+The website can't offer the sign-in button because OpenAI only allows plan sign-in for open-source apps that run on your own computer. Hosted sites need [OpenAI's approval](https://openai.com/form/sign-in-with-chatgpt-interest/).
 
 ## Privacy
 
-- There is no server, tracking or message history. Messages you submit go from your browser straight to the Claude API, under [Anthropic's terms and privacy policy](https://www.anthropic.com/legal).
-- Your key stays in your browser and is forgotten when you close the tab, unless you tick "Remember it on this device". Don't tick it on a shared computer.
-- You're pasting someone else's words too. Leave out anything she wouldn't want shared.
+- Wife Decoder doesn't save or track messages. They go to OpenAI to be answered, under [OpenAI's policies](https://openai.com/policies/). Messages you paste into ChatGPT also show up in your chat history there.
+- The local app only accepts connections from your own computer. Your sign-in is stored in `%APPDATA%\wife-decoder` on Windows or `~/.config/wife-decoder` elsewhere. Anyone who can read that file can use your plan, so sign out on a shared computer.
+- You're sharing someone else's words too. Leave out anything she wouldn't want shared.
 
-## Running it yourself
-
-Needs Node.js 24.
+## Changing it
 
 ```bash
 npm install
-npm run dev
+npm start      # build and run the local app
+npm run build  # build the page into dist
+npm test       # after a build; needs Chrome, but no ChatGPT account
 ```
 
-`npm run build` creates the static site in `dist`. After that, `npm test` checks it in Chrome with the Claude API stubbed, so it needs no key and costs nothing.
+- `src/prompts.js`: the instructions given to ChatGPT. Change these if you want different advice.
+- `src/`: the page, shared by the website and the local app.
+- `server/`: the local app's server and [ChatGPT sign-in](https://developers.openai.com/siwc/token-sharing-open-source).
 
-The instructions given to Claude are in [`src/prompts.js`](src/prompts.js). That's the file to change if you want different advice. The model is set in [`src/claude.js`](src/claude.js).
-
-If you fork this, pushing to `main` deploys to GitHub Pages once you set Settings → Pages → Source to "GitHub Actions".
+If you fork this, pushing to `main` deploys to GitHub Pages once you set Settings → Pages → Source to "GitHub Actions". Change the `app.tgz` address in `index.html` and this file to your own.
 
 ## License
 
