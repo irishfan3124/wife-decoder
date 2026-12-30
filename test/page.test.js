@@ -1,6 +1,6 @@
 // Opens the built page in Chrome: as the local app, and as the public website.
 import assert from "node:assert/strict";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -125,6 +125,12 @@ test("website: copies the prompt and opens ChatGPT", async () => {
     assert.match(prompt, /Whatever, I'll do it\./);
     assert.match(await page.innerText("#note"), /Copied/);
     await page.click("#install summary");
+    await page.click("#copy-command");
+    const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+    assert.equal(
+      await page.evaluate(() => navigator.clipboard.readText()),
+      `npx "https://irishfan3124.github.io/wife-decoder/app.tgz?v=${version}"`,
+    );
     await shot(page, "website");
     await fits(page);
     assert.deepEqual(problems, []);

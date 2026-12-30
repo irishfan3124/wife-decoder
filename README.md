@@ -18,13 +18,10 @@ Both ways use your own ChatGPT account. No API key needed.
 **On your computer, with answers right in the app:**
 
 1. Install [Node.js](https://nodejs.org/) 22.12 or newer.
-2. Open Terminal (Mac) or Command Prompt (Windows) and run:
-
-   ```
-   npx https://irishfan3124.github.io/wife-decoder/app.tgz
-   ```
-
+2. On [the website](https://irishfan3124.github.io/wife-decoder/), open "Get answers right in the app with your ChatGPT plan" and copy the command. Run it in Terminal (Mac) or Command Prompt (Windows).
 3. Press "Continue with ChatGPT" in the page that opens.
+
+The command includes the version number, because `npx` keeps using its saved copy of an address. To update, copy the command from the website again.
 
 Translations count toward your ChatGPT plan's limits. You can see usage, set a limit for this app or disconnect it in [ChatGPT settings](https://chatgpt.com/settings/usage). Which plans are eligible is up to OpenAI.
 
@@ -49,7 +46,7 @@ npm test       # after a build; needs Chrome, but no ChatGPT account
 - `src/`: the page, shared by the website and the local app.
 - `server/`: the local app's server and [ChatGPT sign-in](https://developers.openai.com/siwc/token-sharing-open-source).
 
-If you fork this, pushing to `main` deploys to GitHub Pages once you set Settings → Pages → Source to "GitHub Actions". Change the `app.tgz` address in `index.html` and this file to your own.
+If you fork this, pushing to `main` deploys to GitHub Pages once you set Settings → Pages → Source to "GitHub Actions". Change the `app.tgz` address in `index.html` to your own. Raise the version with each change (`npm version patch`), or people who already have the local app won't get it.
 
 ## License
 
