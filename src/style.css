@@ -1,16 +1,18 @@
 :root {
   color-scheme: light;
-  --yellow: #ffc91f;
+  --page: #eef2f9;
+  --accent: #d6e2ff;
   --red: #c91c24;
   --blue: #1c2f7c;
-  --cream: #fff6dc;
+  --card: #ffffff;
+  --line: #cbd5e8;
   --ink: #17204a;
 }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 body {
   margin: 0;
-  background: var(--yellow);
+  background: var(--page);
   color: var(--ink);
   font: 17px/1.5 "Figtree Variable", system-ui, sans-serif;
   overflow-x: clip;
@@ -24,26 +26,26 @@ header { display: flex; align-items: center; gap: clamp(16px, 4vw, 48px); }
 header svg { width: clamp(120px, 30vw, 300px); flex: none; margin: -8px 0 -8px -12px; }
 h1 { font-size: clamp(34px, 7.4vw, 76px); line-height: 1; color: var(--blue); }
 header p { margin-top: 12px; max-width: 34em; font-size: clamp(16px, 2vw, 20px); }
-.ring-text { font: 34px "Titan One", sans-serif; fill: var(--cream); }
+.ring-text { font: 34px "Titan One", sans-serif; fill: var(--card); }
 .outer { transform-origin: 200px 200px; }
 .spin .outer { animation: spin 5s linear infinite; }
 @keyframes spin { to { transform: rotate(1turn); } }
 
 details { margin: 24px 0 12px; }
 summary { cursor: pointer; font-weight: 700; padding: 10px 0; width: fit-content; }
-.panel { background: var(--cream); border-radius: 16px; padding: 20px; max-width: 760px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; max-width: 760px; }
 ol { margin: 12px 0 0; padding-left: 22px; }
 li + li { margin-top: 10px; }
-code { display: block; margin: 8px 0; padding: 12px 14px; border-radius: 10px; background: #fff; font: 15px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+code { display: block; margin: 8px 0; padding: 12px 14px; border-radius: 10px; background: var(--page); font: 15px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
 #account { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin: 24px 0 16px; overflow-wrap: anywhere; }
 #account a { padding: 10px 0; }
 .chatgpt, .chatgpt:hover { background: #000; }
 .notice { flex-basis: 100%; font-weight: 600; }
-dialog { max-width: 440px; border: 0; border-radius: 20px; padding: 28px; background: var(--cream); color: var(--ink); }
+dialog { max-width: 440px; border: 0; border-radius: 20px; padding: 28px; background: var(--card); color: var(--ink); }
 dialog::backdrop { background: rgb(16 29 87 / 0.7); }
 dialog button { margin-top: 20px; }
 
-.tool { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 24px; overflow: hidden; background: var(--cream); }
+.tool { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 24px; overflow: hidden; background: var(--card); border: 1px solid var(--line); }
 #form { background: var(--blue); color: #fff; padding: clamp(18px, 3vw, 32px); }
 #result { padding: clamp(18px, 3vw, 32px); display: grid; gap: 22px; align-content: start; transition: opacity 0.2s; overflow-wrap: anywhere; }
 #result.stale { opacity: 0.45; }
@@ -51,7 +53,7 @@ dialog button { margin-top: 20px; }
 .modes { border: 0; margin: 0 0 20px; padding: 5px; display: grid; grid-template-columns: 1fr 1fr; background: #101d57; border-radius: 14px; }
 .modes input { position: absolute; opacity: 0; }
 .modes span { display: grid; place-items: center; min-height: 46px; padding: 4px 8px; border-radius: 10px; font-weight: 700; text-align: center; cursor: pointer; }
-.modes input:checked + span { background: var(--yellow); color: var(--ink); }
+.modes input:checked + span { background: var(--accent); color: var(--ink); }
 .modes input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
 
 .fields { display: grid; gap: 8px; }
@@ -67,7 +69,7 @@ textarea, select {
 button { min-height: 46px; padding: 10px 20px; border: 0; border-radius: 12px; background: var(--red); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 button:hover { background: #a9141b; }
 button:disabled { cursor: progress; opacity: 0.8; }
-:is(button, a, summary, textarea, select, input):focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+:is(button, a, summary, textarea, select, input):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 :is(details, #account, dialog, footer, #result) :focus-visible { outline-color: var(--blue); }
 #go { width: 100%; margin-top: 20px; min-height: 56px; font-size: 20px; }
 .row { display: flex; gap: 10px; justify-content: space-between; }
@@ -80,11 +82,11 @@ h3 { font-size: 20px; color: var(--red); margin-bottom: 8px; }
 .example { font-size: 15px; }
 .bubble { display: flex; gap: 12px; align-items: end; justify-content: space-between; background: var(--blue); color: #fff; border-radius: 20px 20px 4px 20px; padding: 14px 14px 14px 18px; }
 .bubble p { align-self: center; white-space: pre-wrap; }
-.small { flex: none; min-height: 44px; padding: 6px 14px; background: var(--yellow); color: var(--ink); }
-.small:hover { background: #ffdb66; }
+.small { flex: none; min-height: 44px; padding: 6px 14px; background: var(--accent); color: var(--ink); }
+.small:hover { background: #bccfff; }
 .meaning { font-size: 20px; line-height: 1.4; }
 .tone { margin-top: 8px; }
-.heads-up { background: var(--yellow); border-radius: 12px; padding: 12px 14px; }
+.heads-up { background: #fde7e6; border-radius: 12px; padding: 12px 14px; }
 dl, dd, ul { margin: 0; }
 dt { font-weight: 700; }
 dd + dt { margin-top: 10px; }
